@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>둘이서 한잔 게임</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fbf8f3;color:#2f2545;font:17px/1.6 "Pretendard",system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px;text-align:center}
+h1{font-size:34px;margin:8px 0 0;letter-spacing:-1px}h2{font-size:24px;margin:8px 0;color:#5b3fa8}
+p{margin:8px 0}.mute{color:#8a8199;font-size:14px}
+button{font:inherit;font-weight:700;color:inherit;background:#eee7fb;border:0;border-radius:18px;padding:16px 12px;min-height:56px;width:100%;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98)}
+.main{background:#7447c4;color:#fff;margin-top:12px;box-shadow:0 8px 18px #7447c43d}
+.back{width:auto;min-height:44px;padding:8px 18px;float:left;background:#fff;box-shadow:0 4px 14px #2f254514}
+.box{clear:both;background:#fff;border-radius:26px;padding:28px 18px;margin:16px 0;min-height:150px;display:flex;flex-direction:column;justify-content:center;word-break:keep-all;box-shadow:0 10px 30px #2f254514}
+.big{font-size:26px;font-weight:800}
+.menu{display:grid;gap:16px;margin-top:22px;text-align:left}
+.menu button{display:flex;align-items:center;gap:18px;padding:20px 22px;min-height:128px;border-radius:26px;text-align:left}
+.menu svg{width:84px;height:84px;flex:none}.menu b{display:block;font-size:1.3em}.menu small{display:block;font-weight:500;opacity:.75;font-size:.8em}
+.menu .c0{background:#fbe8d3;color:#7a4a12}.menu .c1{background:#dceafa;color:#1f4a7a}.menu .c2{background:#eadffa;color:#4f2f8f}
+.cho{font-size:80px;font-weight:900;letter-spacing:14px;margin:0;color:#7447c4}
+#cv{width:100%;height:max(380px,58vh);touch-action:none;user-select:none;-webkit-user-select:none}
+.meter{height:12px;background:#ece6f5;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#f2555a}
+#ask,#pop{position:fixed;inset:0;z-index:3;background:#2f254566;display:flex;align-items:center;justify-content:center;padding:20px}#ask[hidden],#pop[hidden]{display:none}#ask .box,#pop .box{width:100%;max-width:560px;margin:0}
+.jar{position:relative;width:min(100%,460px,48vh);margin:60px auto 8px}.jar>svg{display:block;width:100%;overflow:visible}
+.holes{position:absolute;left:19%;right:19%;top:47.5%;bottom:8%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px 6px}
+.holes button{position:relative;min-height:0;height:100%;padding:0;background:none;border-radius:0}
+.holes button::before{content:"";position:absolute;left:50%;top:50%;width:62%;height:26%;translate:-50% -50%;border-radius:50%;background:#3b2012;box-shadow:0 0 0 3px #e9b97a}
+.holes button.safe::before{background:#22b866}.holes button:disabled{cursor:default}.holes button:active{transform:scale(.92)}
+.holes svg{position:absolute;left:0;right:0;bottom:44%;width:100%;height:105%;pointer-events:none}
+.pirate{transform-box:view-box;transform-origin:160px 130px}.pirate.near{animation:shake .15s 5}.pirate.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes shake{50%{transform:translateX(7px)}}@keyframes pop{to{transform:translateY(-56px) rotate(-10deg)}}
+@media(min-width:700px) and (min-height:600px){body{font-size:21px}main{max-width:760px}h1{font-size:46px}h2{font-size:32px}.big{font-size:36px}.mute{font-size:18px}.menu button{min-height:168px}.menu svg{width:118px;height:118px}}
+/* 크리스마스 */
+body{background:linear-gradient(#d4ebfb,#f4faff 55%,#fff) fixed}
+main{position:relative;z-index:1;padding-top:54px}
+h1{color:#b3172b;text-shadow:0 3px 0 #fff}h2{color:#146c3c}
+.mute{color:#5d6b80}
+.main{background:#c81f35;box-shadow:0 8px 18px #c81f3540;border:2px solid #f2c14e}
+.back{color:#146c3c;border:2px solid #146c3c33}
+.box{border:3px solid #c81f35;outline:3px solid #146c3c;outline-offset:3px}
+.cho{color:#c81f35}
+.menu button{color:#fff!important;border:3px solid #f6d47a;box-shadow:0 12px 26px #2f254526}
+.menu .c0{background:linear-gradient(135deg,#d8324a,#a81329)}.menu .c1{background:linear-gradient(135deg,#1e8a50,#0f5c33)}.menu .c2{background:linear-gradient(135deg,#e0a526,#b57908)}
+.menu small{opacity:.92}.menu svg{background:#fffdf6;border-radius:22px;padding:6px}
+.meter{background:#fff}
+#lights{position:fixed;top:0;left:0;right:0;height:42px;display:flex;justify-content:space-around;pointer-events:none;z-index:2;border-top:3px solid #2f5d43}
+#lights i{width:14px;height:20px;margin-top:4px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:blink 1.6s infinite alternate}
+#lights i:nth-child(4n+1){background:#e8384f;box-shadow:0 0 12px #e8384f}#lights i:nth-child(4n+2){background:#f4b21f;box-shadow:0 0 12px #f4b21f;animation-delay:.4s}#lights i:nth-child(4n+3){background:#22a35a;box-shadow:0 0 12px #22a35a;animation-delay:.8s}#lights i:nth-child(4n){background:#2f7de1;box-shadow:0 0 12px #2f7de1;animation-delay:1.2s}
+@keyframes blink{to{opacity:.4}}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#snow span{position:absolute;top:-30px;color:#8cc3ec;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+#ground{position:fixed;left:0;right:0;bottom:0;pointer-events:none;z-index:0}#ground svg{display:block;width:100%;height:150px}
+@media(prefers-reduced-motion:reduce){#snow{display:none}#lights i{animation:none}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div><div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="ground" aria-hidden="true"><svg viewBox="0 0 800 150" preserveAspectRatio="xMidYMax slice"><g transform="translate(70 50.0) scale(1.0)"><rect x="-6" y="78" width="12" height="18" fill="#8a5a2b"/><path d="M0 0L26 34H14L34 60H20L40 84H-40L-20 60H-34L-14 34H-26Z" fill="#1f7a48"/><circle cx="-8" cy="40" r="4" fill="#e8384f"/><circle cx="12" cy="56" r="4" fill="#f4b21f"/><circle cx="-16" cy="72" r="4" fill="#2f7de1"/><circle cx="18" cy="76" r="4" fill="#e8384f"/><path d="M0-10l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8Z" fill="#f4b21f"/></g><g transform="translate(150 80.0) scale(0.7)"><rect x="-6" y="78" width="12" height="18" fill="#8a5a2b"/><path d="M0 0L26 34H14L34 60H20L40 84H-40L-20 60H-34L-14 34H-26Z" fill="#1f7a48"/><circle cx="-8" cy="40" r="4" fill="#e8384f"/><circle cx="12" cy="56" r="4" fill="#f4b21f"/><circle cx="-16" cy="72" r="4" fill="#2f7de1"/><circle cx="18" cy="76" r="4" fill="#e8384f"/><path d="M0-10l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8Z" fill="#f4b21f"/></g><g transform="translate(660 75.0) scale(0.75)"><rect x="-6" y="78" width="12" height="18" fill="#8a5a2b"/><path d="M0 0L26 34H14L34 60H20L40 84H-40L-20 60H-34L-14 34H-26Z" fill="#1f7a48"/><circle cx="-8" cy="40" r="4" fill="#e8384f"/><circle cx="12" cy="56" r="4" fill="#f4b21f"/><circle cx="-16" cy="72" r="4" fill="#2f7de1"/><circle cx="18" cy="76" r="4" fill="#e8384f"/><path d="M0-10l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8Z" fill="#f4b21f"/></g><g transform="translate(735 45.0) scale(1.05)"><rect x="-6" y="78" width="12" height="18" fill="#8a5a2b"/><path d="M0 0L26 34H14L34 60H20L40 84H-40L-20 60H-34L-14 34H-26Z" fill="#1f7a48"/><circle cx="-8" cy="40" r="4" fill="#e8384f"/><circle cx="12" cy="56" r="4" fill="#f4b21f"/><circle cx="-16" cy="72" r="4" fill="#2f7de1"/><circle cx="18" cy="76" r="4" fill="#e8384f"/><path d="M0-10l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8Z" fill="#f4b21f"/></g><path d="M0 128Q160 100 330 130T800 122V150H0Z" fill="#fff"/></svg></div>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+for(let i=0;i<34;i++){const f=document.createElement('span');f.textContent=i%3?'❄':'•';f.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*18}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*16}s`;document.getElementById('snow').appendChild(f)}
+const stop=()=>{};
+const deck=list=>{let d=[];return()=>{if(!d.length)d=[...list].sort(()=>Math.random()-.5);return d.pop()}};
+const screen=(title,html)=>{app.innerHTML=`<button class="back" id="home">← 목록</button><h2 style="clear:both">${title}</h2>`+html;document.getElementById('home').onclick=()=>home()};
+const on=(id,f)=>document.getElementById(id).onclick=f;
+
+function tower(){stop();
+ const T='나무탑 뽑기',H=.6,N=12;
+ const question=deck(['나의 첫인상은 어땠어?','나한테 처음 설렜던 순간은?','우리 첫 만남에서 제일 기억나는 건?','내가 제일 귀여울 때는?','내 외모에서 제일 좋아하는 곳은?','내 말버릇 따라 해 보기','나한테 고마웠지만 말 못 한 일은?','내가 해 준 것 중 제일 감동이었던 건?','우리 데이트 중 다시 하고 싶은 날은?','다음에 꼭 같이 가고 싶은 곳은?','나랑 해 보고 싶은데 아직 못 한 것은?','내가 서운하게 했던 순간이 있다면?','화났을 때 내가 어떻게 해 주면 좋아?','요즘 나한테 바라는 것 하나는?','내가 제일 멋있어 보였던 때는?','우리를 한 단어로 표현하면?','10년 뒤 우리는 어떤 모습일까?','같이 살면 집안일은 뭘 맡고 싶어?','갑자기 100만 원이 생기면 둘이 뭐 할까?','나를 동물에 비유하면?','내 휴대폰에 저장하고 싶은 내 별명은?','나 몰래 질투한 적 있어?','연애하면서 내가 달라진 점은?','우리의 노래를 정한다면 어떤 분위기?','내 음식 취향 중 이해 안 되는 건?','아플 때 제일 받고 싶은 건?','힘들 때 듣고 싶은 말은?','나에게 배우고 싶은 점은?','올해 우리의 최고의 순간은?','내년에 둘이 꼭 이루고 싶은 것은?','지금 내 눈 10초 바라보기','내 장점 세 가지 말하기','손잡고 사랑하는 이유 하나 말하기','어릴 때의 나를 만나면 해 줄 말은?','내가 모를 것 같은 너의 습관은?','우리 사이에 만들고 싶은 작은 규칙은?','이번 겨울에 같이 하고 싶은 것은?','나에게 별점과 한 줄 평을 준다면?','내가 잠들기 전에 해 주면 좋은 말은?','오늘 나한테 제일 하고 싶은 말은?']);
+ screen(T,`<p id="say" class="big"></p><p class="mute">블록을 잡고 긴 방향으로 천천히 끌어요. 빈 곳을 밀면 탑이 돌아가요.</p><div class="meter"><i id="wob"></i></div><canvas id="cv"></canvas><div id="ask" hidden><div class="box"><p class="mute">💕 이 블록의 질문</p><p class="big" id="qt"></p><p class="mute">답하기 싫으면 한 모금</p><button class="main" id="ans">답했어요, 올리기</button></div></div><button class="main" id="r">새로 쌓기</button>`);
+ on('r',tower);const ask=document.getElementById('ask');on('ans',()=>{ask.hidden=true;state='place';title()});
+ const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),say=document.getElementById('say'),wob=document.getElementById('wob');
+ const W=cv.clientWidth,Hh=cv.clientHeight,dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=Hh*dpr;ctx.scale(dpr,dpr);
+ let blocks=[],turn=0,state='pull',wobble=0,yaw=Math.PI/4,el=.45,S=40,drag=null,held=null,last=performance.now(),after=0,locked=null,grip=null,side=.14;
+ const axis=l=>l%2?'z':'x';
+ const make=(l,o)=>{const r=Math.random(),g=r<.1?4:r<.3?3:r<.55?2:1;return{l,o,s:0,g,f:[.7,1.3,2.1,1.6][g-1],q:question(),shade:Math.random()*10}};
+ for(let l=0;l<N;l++)for(const o of[-1,0,1])blocks.push(make(l,o));
+ const top=()=>Math.max(...blocks.filter(b=>b!==held).map(b=>b.l));
+ const full=l=>blocks.filter(b=>b.l===l).length===3;
+ const pullable=b=>b.l<(full(top())?top():top()-1);
+ const pos=b=>axis(b.l)==='x'?{x:b.s,z:b.o}:{x:b.o,z:b.s};
+ const title=()=>say.textContent=`${turn+1}번 차례 · ${state==='pull'?'블록을 뽑으세요':'맨 위 빈자리를 누르세요'}`;
+ // 각 층 위에 있는 블록들의 무게중심이 그 층 받침 범위를 벗어나면 무너진다
+ function unstable(){for(let l=0;l<=top();l++){const up=blocks.filter(b=>b.l>l&&b!==held);if(!up.length)continue;
+   const sup=blocks.filter(b=>b.l===l&&Math.abs(b.s)<1.5);if(!sup.length)return true;
+   const c={x:0,z:0};up.forEach(b=>{const p=pos(b);c.x+=p.x/up.length;c.z+=p.z/up.length});
+   const a=axis(l),k=a==='x'?'z':'x';
+   if(c[k]<Math.min(...sup.map(b=>b.o))-.5||c[k]>Math.max(...sup.map(b=>b.o))+.5)return true;
+   if(c[a]<Math.min(...sup.map(b=>b.s))-1.5||c[a]>Math.max(...sup.map(b=>b.s))+1.5)return true}
+  return false}
+ function collapse(why){if(state==='down')return;state='down';ask.hidden=true;drag=held=null;
+  say.innerHTML=`와르르! 💥 ${turn+1}번 한 모금<br><span class="mute">${why}</span>`;navigator.vibrate?.(600);
+  blocks.forEach(b=>{const p=pos(b);Object.assign(b,{x:p.x,y:b.l*H+H/2,z:p.z,ry:axis(b.l)==='x'?0:-Math.PI/2,tilt:0,vx:(Math.random()-.5)*(1+b.l*.35),vz:(Math.random()-.5)*(1+b.l*.35),vy:0,vt:(Math.random()-.5)*7,fall:true})})}
+ const rot=(x,z)=>[x*Math.cos(yaw)-z*Math.sin(yaw),x*Math.sin(yaw)+z*Math.cos(yaw)];
+ const sway=y=>Math.sin(last/70)*wobble*wobble*y*.05;
+ function project(x,y,z){const[a,d]=rot(x,z);return[W/2+a*S,Hh-S*2.4-(y*Math.cos(el)-d*Math.sin(el))*S,d*Math.cos(el)+y*Math.sin(el)]}
+ function corners(b){let c,ry,tilt=0;if(b.fall){c=[b.x,b.y,b.z];ry=b.ry;tilt=b.tilt}else{const p=pos(b),y=b.l*H+H/2;c=[p.x+sway(y),y,p.z];ry=axis(b.l)==='x'?0:-Math.PI/2}
+  const out=[];for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){const x=i*1.48,y0=j*H*.48,z0=k*.48;
+   const y=y0*Math.cos(tilt)-z0*Math.sin(tilt),z=y0*Math.sin(tilt)+z0*Math.cos(tilt);
+   out.push([c[0]+x*Math.cos(ry)-z*Math.sin(ry),c[1]+y,c[2]+x*Math.sin(ry)+z*Math.cos(ry)])}return out}
+ const FACES=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+ function faces(b){const v=corners(b),mid=v.reduce((m,p)=>m.map((n,i)=>n+p[i]/8),[0,0,0]);
+  return FACES.map((f,n)=>{const fm=[0,1,2].map(i=>f.reduce((s,k)=>s+v[k][i]/4,0)),nm=fm.map((q,i)=>q-mid[i]),len=Math.hypot(...nm);
+   const[a,d]=rot(nm[0],nm[2]);const facing=(d*Math.cos(el)+nm[1]*Math.sin(el))/len;
+   return facing>0.001?{p:f.map(k=>project(...v[k])),light:(nm[1]>len*.7?70:52+a/len*9)-(n<2?8:0)}:null}).filter(Boolean)}
+ // 층 순서대로, 같은 층에서는 나란한 방향의 깊이 순서대로 그리면 겹침이 정확하다
+ function ordered(){return[...blocks].sort((a,b)=>{if(a.fall)return project(a.x,a.y,a.z)[2]-project(b.x,b.y,b.z)[2];
+   if(a.l!==b.l)return a.l-b.l;const d=q=>{const x=axis(q.l)==='x'?0:q.o,z=axis(q.l)==='x'?q.o:0;return rot(x,z)[1]};return d(a)-d(b)})}
+ const slots=()=>{const t=top(),l=full(t)?t+1:t;return[-1,0,1].filter(o=>!blocks.some(b=>b!==held&&b.l===l&&b.o===o)).map(o=>({l,o,s:0,ghost:true}))};
+ let drawn=[];
+ function path(p){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath()}
+ function paint(){S=Math.min(W/7,Hh/((top()+2)*H*Math.cos(el)+5));ctx.clearRect(0,0,W,Hh);drawn=[];
+  const list=ordered().filter(b=>b!==held);if(state==='place')list.push(...slots());
+  for(const b of list)for(const f of faces(b)){path(f.p);
+   if(b.ghost){ctx.fillStyle='#34d39955';ctx.strokeStyle='#0f9f6e';ctx.setLineDash([6,4])}else{ctx.fillStyle=`hsl(${30+b.shade/2} ${b===drag?.b?75:52}% ${f.light+b.shade/3+(b===drag?.b?10:0)}%)`;ctx.strokeStyle='#5b3a1c';ctx.setLineDash([])}
+   ctx.lineWidth=1.5;ctx.fill();ctx.stroke();drawn.push({b,p:f.p})}}
+ function inside(x,y,p){let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r}
+ const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const dot=()=>[W*side+Math.sin(last/900)*30,Hh*.6+Math.sin(last/620)*70];
+ const near=(x,y)=>Math.hypot(x-dot()[0],y-dot()[1])<65;
+ cv.onpointerdown=e=>{const[gx,gy]=at(e);if(locked&&state==='pull'&&!grip&&near(gx,gy)){cv.setPointerCapture(e.pointerId);grip={id:e.pointerId,x:gx,y:gy};return}
+  if(drag)return;const[x,y]=at(e),hit=[...drawn].reverse().find(d=>inside(x,y,d.p));cv.setPointerCapture(e.pointerId);
+  if(state==='place'&&hit?.b.ghost){held.l=hit.b.l;held.o=hit.b.o;held.s=0;held=null;
+   if(unstable())return collapse('올려놓자 무게중심이 벗어났어요.');
+   blocks.forEach(q=>{if(q.o===hit.b.o&&q.l===hit.b.l)q.q=question()});turn=1-turn;state='pull';title();return}
+  const b=state==='pull'&&hit&&!hit.b.ghost&&pullable(hit.b)&&(!locked||hit.b===locked)?hit.b:null;if(b&&b.g===4){if(!locked)side=x<W/2?.86:.14;locked=b}
+  drag={id:e.pointerId,b,x,y,t:performance.now()};if(b){title();if(b.g>1)say.textContent=b.g===4?'🔒 꽉 끼었어요! 다른 손가락으로 노란 점을 누른 채 당기세요':b.g===3?'😣 아주 뻑뻑해요! 살살, 여러 번':'🤏 살짝 뻑뻑해요'}};
+ cv.onpointermove=e=>{if(grip&&e.pointerId===grip.id){[grip.x,grip.y]=at(e);return}if(!drag||e.pointerId!==drag.id)return;const[x,y]=at(e),dx=x-drag.x,dy=y-drag.y,now=performance.now(),dt=Math.max(8,now-drag.t);drag.x=x;drag.y=y;drag.t=now;
+  const b=drag.b;if(!b){yaw+=dx*.008;return}
+  const a=axis(b.l),[ax,d]=rot(a==='x'?1:0,a==='z'?1:0),ux=ax*S,uy=d*Math.sin(el)*S,len=Math.max(ux*ux+uy*uy,(S*.55)**2);
+  const pushed=Math.max(-.4,Math.min(.4,(dx*ux+dy*uy)/len)),step=pushed/[1,1.7,2.6,5][b.g-1];b.s+=step;
+  const speed=Math.abs(pushed)/dt*1000;if(b.g===4&&!grip){b.hurt=(b.hurt||0)+Math.abs(pushed)*.35;wobble=Math.max(wobble,Math.min(1,b.hurt));if(b.hurt>=1)return collapse('탑을 붙잡지 않고 당겼어요.')}wobble+=Math.max(0,speed-1.6/b.f)*dt/1000*b.f*.22+Math.abs(step)*Math.max(0,b.f-1.5)*.09;
+  if(unstable())return collapse('받쳐 주던 블록이 빠졌어요.');
+  if(Math.abs(b.s)>=2.9){held=b;drag=null;blocks=blocks.filter(q=>q!==b).concat(b);b.l=99;
+   const t=Math.max(...blocks.filter(q=>q!==b).map(q=>q.l));b.l=full(t)?t+1:t;b.o=9;b.s=0;locked=grip=null;state='ask';document.getElementById('qt').textContent=b.q;ask.hidden=false;say.textContent='블록을 뺐어요!'}};
+ cv.onpointerup=cv.onpointercancel=e=>{if(grip&&e.pointerId===grip.id)grip=null;if(drag&&e.pointerId===drag.id)drag=null};
+ function frame(now){if(!cv.isConnected)return;const dt=Math.min(.033,Math.max(0,(now-last)/1000));last=now;
+  if(state==='down'){for(const b of blocks){b.vy-=14*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.tilt+=b.vt*dt;
+    if(b.y<H/2){b.y=H/2;b.vy=Math.abs(b.vy)>1.5?-b.vy*.25:0;b.vx*=.9;b.vz*=.9;b.vt=0;b.tilt+=(Math.round(b.tilt/Math.PI)*Math.PI-b.tilt)*.2}}}
+  else{if(wobble>=1)collapse('너무 세게 흔들렸어요.');wobble=Math.max(0,wobble-dt*.3)}
+  wob.style.width=Math.min(100,wobble*100)+'%';paint();
+  if(locked&&state==='pull'){if(grip&&!near(grip.x,grip.y)){grip=null;wobble+=.25}
+   const[px,py]=dot();ctx.setLineDash([]);ctx.beginPath();ctx.arc(px,py,38,0,7);ctx.fillStyle=grip?'#4ade80':'#ffd93d';ctx.fill();
+   ctx.fillStyle='#22120d';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText(grip?'잡는 중':'붙잡기',px,py+5)}requestAnimationFrame(frame)}
+ title();requestAnimationFrame(frame)}
+
+function jar(){stop();
+ const T='해적 선장 칼꽂기';
+ let p=0,left=1,shield=[0,0],trap=Math.random()*16|0,done=new Map(),safe=new Set(),say='1번부터 칼을 꽂으세요';
+ const ev=['shield','double','hint','move','ask','sip'],items={};
+ [...Array(16).keys()].filter(i=>i!==trap).sort(()=>Math.random()-.5).slice(0,ev.length).forEach((h,i)=>items[h]=ev[i]);
+ const ask=deck(['나한테 처음 설렜던 순간은?','내가 제일 귀여울 때는?','요즘 나한테 바라는 것 하나는?','다음에 꼭 같이 가고 싶은 곳은?','나한테 고마웠던 일 하나는?','내 장점 세 가지 말하기','지금 내 눈 10초 바라보기']);
+ const free=()=>[...Array(16).keys()].filter(i=>!done.has(i));
+ const moveTrap=()=>{const f=free().filter(i=>i!==trap);if(f.length)trap=f[Math.random()*f.length|0]};
+ const sword=k=>{const c=['#d62839','#1b8a4b'][k];return `<svg viewBox="0 0 40 60" preserveAspectRatio="xMidYMax meet"><path d="M16 38h8v20l-4 2-4-2Z" fill="#dfe6ee" stroke="#6b7785" stroke-width="1.5"/><rect x="4" y="32" width="32" height="8" rx="4" fill="#f2b632" stroke="#8a5a0a" stroke-width="1.5"/><rect x="14" y="10" width="12" height="23" rx="3" fill="${c}" stroke="#2f2545" stroke-width="1.5"/><path d="M14 17h12M14 24h12" stroke="#fff" stroke-width="2" opacity=".6"/><circle cx="20" cy="8" r="7" fill="#f2b632" stroke="#8a5a0a" stroke-width="1.5"/></svg>`};
+ const pirate=mood=>{const pop=mood==='pop',near=mood==='near';return `<g class="pirate ${mood}">
+<path d="M94 205Q96 138 160 140Q224 138 226 205Z" fill="#fff" stroke="#2f2545" stroke-width="3"/><path d="M100 170h120M96 190h128" stroke="#e8485f" stroke-width="10"/>
+<circle cx="160" cy="96" r="50" fill="#ffcfa3" stroke="#2f2545" stroke-width="3"/>
+<circle cx="110" cy="102" r="10" fill="#ffcfa3" stroke="#2f2545" stroke-width="3"/><circle cx="108" cy="113" r="6" fill="none" stroke="#f2b632" stroke-width="3"/>
+<path d="M112 108Q112 158 160 166Q208 158 208 108Q190 122 174 114Q160 106 146 114Q130 122 112 108Z" fill="#8a4b24" stroke="#2f2545" stroke-width="3"/>
+${pop?'<ellipse cx="160" cy="132" rx="12" ry="14" fill="#5a1d24"/>':near?'<path d="M145 133q7-7 15 0t15 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M144 127q16 17 32 0Z" fill="#fff" stroke="#2f2545" stroke-width="2"/>'}
+<ellipse cx="160" cy="107" rx="9" ry="8" fill="#f4a982"/>
+<path d="M112 74L206 104" stroke="#2f2545" stroke-width="4"/><ellipse cx="184" cy="94" rx="13" ry="11" fill="#2f2545"/>
+<circle cx="137" cy="91" r="${pop?12:9}" fill="#fff" stroke="#2f2545" stroke-width="2.5"/><circle cx="${near?141:137}" cy="92" r="${pop?3:4.5}" fill="#2f2545"/>
+<path d="M124 ${near||pop?74:78}q12 -7 24 ${near?5:0}" stroke="#5a2f14" stroke-width="5" fill="none" stroke-linecap="round"/>
+${near?'<path d="M213 66q11 15 0 20q-11 -5 0 -20Z" fill="#7cc7f5"/>':''}
+<g transform="translate(0 -11)"><path d="M108 66Q116 12 168 14Q214 18 234 74Q214 62 206 68Z" fill="#d62839" stroke="#2f2545" stroke-width="3" stroke-linejoin="round"/>
+<rect x="100" y="58" width="120" height="22" rx="11" fill="#fff" stroke="#2f2545" stroke-width="3"/><circle cx="234" cy="80" r="14" fill="#fff" stroke="#2f2545" stroke-width="3"/></g>
+</g>`};
+ const barrel=mood=>`<svg viewBox="0 0 320 440" aria-hidden="true"><defs><linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#8f4f22"/><stop offset=".35" stop-color="#d98f45"/><stop offset=".55" stop-color="#eeaa5c"/><stop offset="1" stop-color="#86471d"/></linearGradient><linearGradient id="iron" x1="0" x2="1"><stop offset="0" stop-color="#57606e"/><stop offset=".45" stop-color="#c9d1dc"/><stop offset="1" stop-color="#4b5361"/></linearGradient></defs>
+<ellipse cx="160" cy="432" rx="128" ry="12" fill="#2f2545" opacity=".13"/><ellipse cx="160" cy="166" rx="112" ry="24" fill="#4a2813"/>${pirate(mood)}
+<path d="M48 166Q160 214 272 166Q318 290 266 420Q160 448 54 420Q2 290 48 166Z" fill="url(#wood)" stroke="#4a2813" stroke-width="5" stroke-linejoin="round"/>
+<path d="M90 184Q62 300 92 428M132 190Q122 310 134 434M188 190Q198 310 186 434M230 184Q258 300 228 428" stroke="#6b3815" stroke-width="3" fill="none" opacity=".55"/>
+<path d="M39 190Q160 240 281 190L286 209Q160 260 34 209Z" fill="url(#iron)" stroke="#3b424d" stroke-width="2"/><path d="M40 381Q160 420 280 381L274 401Q160 440 46 401Z" fill="url(#iron)" stroke="#3b424d" stroke-width="2"/>
+<path d="M48 166Q160 214 272 166" stroke="#e9b97a" stroke-width="9" fill="none" stroke-linecap="round"/>
+${mood==='pop'?'':'<g fill="#ffcfa3" stroke="#2f2545" stroke-width="3"><ellipse cx="90" cy="180" rx="17" ry="12"/><ellipse cx="230" cy="180" rx="17" ry="12"/></g>'}</svg>`;
+ function view(mood='',over=false){screen(T,`<p class="big">${say}</p><p class="mute"><b style="color:#d62839">1번 빨간 칼</b> 🛡️${shield[0]} · <b style="color:#1b8a4b">2번 초록 칼</b> 🛡️${shield[1]}</p><div class="jar">${barrel(mood)}<div class="holes">${[...Array(16).keys()].map(i=>`<button data-h="${i}" class="${done.has(i)?'in':safe.has(i)?'safe':''}" ${done.has(i)||over?'disabled':''} aria-label="${i+1}번 구멍">${done.has(i)?sword(done.get(i)):''}</button>`).join('')}</div></div>${over?'<button class="main" id="r">다시</button>':''}<div id="pop" hidden></div>`);
+  if(over)on('r',jar);app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>poke(+b.dataset.h))}
+ function popup(title,text,after){const d=document.getElementById('pop');d.hidden=false;d.innerHTML=`<div class="box"><p class="big">${title}</p><p>${text}</p><button class="main" id="k">확인</button></div>`;on('k',after)}
+ function pass(){if(--left<=0){p=1-p;left=1}}
+ const turnText=()=>`${p+1}번 차례${left>1?` (${left}번 꽂기)`:''}`;
+ function poke(h){done.set(h,p);
+  if(h===trap){if(shield[p]){shield[p]--;moveTrap();if(trap===h)done.delete(h);pass();say=`🛡️ 막았다! ${turnText()}`;return view('near')}
+   say=`펑! 🏴‍☠️ ${p+1}번 패배, 한 모금`;navigator.vibrate?.(600);return view('pop',true)}
+  const near=Math.abs(h%4-trap%4)<=1&&Math.abs((h/4|0)-(trap/4|0))<=1,e=items[h];
+  delete items[h];
+  const go=()=>{say=(near?'선장이 움찔! ':'')+turnText();view(near?'near':'')};
+  const me=p;
+  if(e==='double'){p=1-me;left=2;go();return popup('⚔️ 두 번 꽂기!',`${p+1}번은 연속으로 칼을 두 번 꽂아야 해요`,()=>{document.getElementById('pop').hidden=true})}
+  pass();
+  if(e==='shield')shield[me]++;
+  if(e==='move')moveTrap();
+  if(e==='hint'){const f=free().filter(i=>i!==trap&&!safe.has(i));if(f.length)safe.add(f[Math.random()*f.length|0])}
+  go();
+  if(e){const[t,x]={shield:['🛡️ 방패 획득!',`${me+1}번은 선장 발사를 한 번 막을 수 있어요`],move:['🔀 함정 이동!','당첨 구멍이 바뀌었을 수 있어요'],hint:['👀 힌트!','초록색 구멍은 지금은 안전해요'],ask:['💕 커플 질문',`${me+1}번이 답해요: ${ask()}`],sip:['🍺 행운!',`${2-me}번이 한 모금`]}[e];
+   popup(t,x,()=>{document.getElementById('pop').hidden=true})}}
+ view()}
+
+function chosung(){stop();
+ const T='초성 번개 대결';
+ const pair=deck(['ㄱㅂ','ㅅㄱ','ㅇㄹ','ㅈㅅ','ㄱㅅ','ㅅㅈ','ㅇㅈ','ㄱㅈ','ㅂㅅ','ㅎㄱ','ㅇㅅ','ㄴㅁ','ㅁㄹ','ㅅㅇ','ㅈㄱ','ㅇㅇ']);
+ const twist=deck([['⚡ 번개!','이번엔 3초 안에!',3],['🐢 여유','이번엔 8초!',8]]);
+ const c=pair();let p=0,count=0,iv=null;
+ screen(T,`<p class="mute">이 초성의 두 글자 단어를 번갈아 말해요. 같은 말은 안 돼요.</p><div class="box"><p class="cho">${c}</p></div><button class="main" id="s">시작 (1번부터)</button><button id="o" style="margin-top:12px">다른 초성</button>`);
+ on('o',chosung);on('s',()=>turn());
+ function turn(){const t=count&&Math.random()<.25?twist():null,sec=t?t[2]:5;
+  screen(T,`<p class="cho">${c}</p><div class="box"><p class="big">${p+1}번 차례</p>${t?`<p class="big">${t[0]}</p><p>${t[1]}</p>`:''}<p class="big" id="tm">${sec}</p><p class="mute">지금까지 ${count}개</p></div><button class="main" id="ok">말했어요!</button><button id="no" style="margin-top:12px">틀렸거나 중복</button>`);
+  const tm=document.getElementById('tm'),until=Date.now()+sec*1000;
+  iv=setInterval(()=>{if(!tm.isConnected)return clearInterval(iv);const s=Math.ceil((until-Date.now())/1000);if(s<=0){clearInterval(iv);lose('⏰ 시간 초과!')}else tm.textContent=s},100);
+  on('ok',()=>{clearInterval(iv);count++;p=1-p;turn()});on('no',()=>{clearInterval(iv);lose('❌ 땡!')})}
+ function lose(why){navigator.vibrate?.(400);screen(T,`<div class="box big">${why}<br>${p+1}번 한 모금</div><button class="main" id="r">다시</button>`);on('r',chosung)}}
+
+function home(){const ic=b=>`<svg viewBox="0 0 80 80" aria-hidden="true">${b}</svg>`;
+ const blocks=ic('<g stroke="#8a5a26" stroke-width="2.5"><rect x="12" y="56" width="18" height="14" rx="3" fill="#e3a861"/><rect x="31" y="56" width="18" height="14" rx="3" fill="#f0bd78"/><rect x="50" y="56" width="18" height="14" rx="3" fill="#d99a52"/><rect x="12" y="41" width="56" height="14" rx="3" fill="#e9b26c"/><rect x="12" y="26" width="18" height="14" rx="3" fill="#f0bd78"/><rect x="50" y="26" width="18" height="14" rx="3" fill="#e3a861"/><rect x="18" y="10" width="56" height="14" rx="3" fill="#f0bd78" transform="rotate(8 46 17)"/></g>');
+ const pir=ic('<circle cx="40" cy="32" r="19" fill="#ffcfa3" stroke="#2f2545" stroke-width="2.5"/><path d="M22 24Q26 3 46 5Q62 8 68 30Q58 24 56 26Z" fill="#d62839" stroke="#2f2545" stroke-width="2"/><rect x="19" y="19" width="42" height="9" rx="4.5" fill="#fff" stroke="#2f2545" stroke-width="2"/><circle cx="68" cy="32" r="6" fill="#fff" stroke="#2f2545" stroke-width="2"/><circle cx="33" cy="33" r="3" fill="#2f2545"/><path d="M24 26L56 40" stroke="#2f2545" stroke-width="2"/><ellipse cx="48" cy="36" rx="6" ry="5" fill="#2f2545"/><path d="M17 46Q40 56 63 46Q70 62 60 76Q40 80 20 76Q10 62 17 46Z" fill="#d98f45" stroke="#4a2813" stroke-width="2.5"/><path d="M16 56Q40 66 64 56" stroke="#8c96a5" stroke-width="5" fill="none"/>');
+ const cho=ic('<path d="M10 14Q10 8 18 8H62Q70 8 70 16V52Q70 60 62 60H38L22 74V60H18Q10 60 10 52Z" fill="#fff" stroke="#6d45b8" stroke-width="3"/><text x="40" y="45" font-size="28" font-weight="900" text-anchor="middle" fill="#6d45b8">ㄱㅅ</text>');
+ app.innerHTML=`<h1>🎄 메리 한잔 🍻</h1><p class="mute">둘이서 보내는 크리스마스, 뭐 하고 놀까?</p><div class="menu">${[[blocks,'나무탑 뽑기','살살 뽑고, 커플 질문에 답하기'],[pir,'해적 선장 칼꽂기','선장이 튀어나오면 패배!'],[cho,'초성 번개 대결','5초 안에 단어 말하기']].map((g,i)=>`<button class="c${i}" id="g${i}">${g[0]}<span><b>${g[1]}</b><small>${g[2]}</small></span></button>`).join('')}</div>`;
+ on('g0',tower);on('g1',jar);on('g2',chosung)}
+home();
+</script>
+</body>
+</html>
